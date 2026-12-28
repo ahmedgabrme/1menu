@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1Menu | Nile University food, delivered by students</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8f1;--card:#fff;--ink:#1b2a4a;--mute:#5d6782;--or:#f26b21;--go:#14805e;--line:#1b2a4a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121a2e;--card:#1c2742;--ink:#f5efe6;--mute:#aab3cc;--go:#4fd1a5;--line:#8793b5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Baloo Bhaijaan 2",system-ui,sans-serif}
+main,header{max-width:640px;margin:auto;padding:14px 16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-size:28px;font-weight:800}.logo b{background:var(--or);color:#fff;border-radius:50%;padding:0 13px;margin-right:2px}
+.xp{text-align:right;font-size:14px;min-width:150px}
+progress{width:100%;height:10px;accent-color:var(--or)}
+h1{font-size:30px;line-height:1.2;margin:8px 0}
+.meme{background:#111;color:#fff;border-radius:14px;padding:14px;text-align:center;margin:12px 0}
+.meme span{font-size:46px;display:block}.meme p{margin:4px 0;font-size:21px;font-weight:800}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;color:inherit;font:inherit}
+button{cursor:pointer;font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.opt.on{border-color:var(--or);box-shadow:4px 4px 0 var(--or)}
+.opt small{display:block;color:var(--mute)}
+.q button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:none;color:inherit}
+.q b{display:inline-block;width:28px;text-align:center}
+.btn{width:100%;border:0;border-radius:14px;background:var(--or);color:#1b1005;font-weight:800;padding:13px;margin-top:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.back{background:none;border:0;color:var(--mute);text-decoration:underline;padding:10px 0}
+input{width:100%;padding:11px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit}
+.row{display:flex;justify-content:space-between;gap:10px}
+.big{font-size:52px;font-weight:800;color:var(--go);text-align:center}
+footer{font-size:13px;color:var(--mute);text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><b>1</b>Menu</div>
+  <div class="xp"><div id="lvl"></div><progress id="bar" max="100" value="0" aria-label="XP to next level"></progress></div>
+</header>
+<main id="app" aria-live="polite"></main>
+<footer>Student project for ENGL202, Nile University. This is a demo: no real orders or payments are made.</footer>
+
+<script>
+/* ===== EDIT ME: replace with real restaurants, menus and prices ===== */
+const PLACES = [
+ {name:"My Corner", where:"On campus", emoji:"🍲", prep:5, menu:[["فول",12],["Ta3meya",14],["French Fries",23]]},
+ {name:"Campus Sandwich Spot", where:"On campus", emoji:"🥪", prep:8, menu:[["Foul sandwich",20],["Taameya sandwich",18],["Cheese fries",55]]},
+ {name:"Isle Burger House", where:"The Isle", emoji:"🍔", prep:18, menu:[["Classic burger",160],["Chicken burger",140],["Fries",50]]},
+ {name:"Isle Pizza Place", where:"The Isle", emoji:"🍕", prep:22, menu:[["Margherita",150],["Chicken ranch pizza",210],["Soft drink",30]]}
+];
+const FEE = {campus:15, isle:25};  // delivery fee in EGP
+const PAY_NOTE = "Demo only: don't send money. The real version will show the InstaPay details here.";
+/* ==================================================================== */
+
+let save = {xp:0, orders:0, carried:0};
+try { Object.assign(save, JSON.parse(localStorage.getItem("1menu"))); } catch(e){}
+let S, timer;
+const app = document.getElementById("app");
+const fresh = () => ({step:0, place:null, cart:{}, delivery:null, pay:null, spot:"", carry:null});
+const meme = (e,ar,en) => `<div class="meme"><span>${e}</span><p dir="rtl" lang="ar">${ar}</p>${en}</div>`;
+const opt = (act,val,title,sub,on) => `<button class="opt ${on?"on":""}" data-a="${act}" data-v="${val}" aria-pressed="${!!on}"><span>${title}<small>${sub}</small></span></button>`;
+const next = (label,ok=true) => `<button class="btn" data-a="next" ${ok?"":"disabled"}>${label}</button>`;
+const back = `<button class="back" data-a="back">Go back</button>`;
+
+const place = () => PLACES[S.place];
+const food = () => place().menu.reduce((t,m,i)=>t+m[1]*(S.cart[i]||0),0);
+const fee = () => S.delivery ? (place().where==="The Isle"?FEE.isle:FEE.campus) : 0;
+const count = () => Object.values(S.cart).reduce((a,b)=>a+b,0);
+
+function hud(){
+  const level = Math.floor(save.xp/100)+1;
+  const rank = ["Freshman جعان","Sandwich Scout","Koshary Knight","Delivery Basha","Me3allem of The Isle"][Math.min(level-1,4)];
+  document.getElementById("lvl").textContent = `Level ${level}: ${rank}`;
+  document.getElementById("bar").value = save.xp%100;
+}
+
+function render(){
+  let h = "";
+  if(S.step===0){
+    h = meme("😩","أنا جعان ومحاضرتي كمان ١٠ دقايق","When the lecture is soon and your stomach is louder than the doctor")
+      + `<h1>Where are we eating, ya basha?</h1>`
+      + PLACES.map((p,i)=>opt("place",i,`${p.emoji} ${p.name}`,`${p.where}, ready in about ${p.prep} min`)).join("");
+  }
+  if(S.step===1){
+    h = `<h1>${place().emoji} Pick your food</h1>`
+      + place().menu.map((m,i)=>`<div class="opt"><span>${m[0]}<small>${m[1]} EGP</small></span><span class="q"><button data-a="less" data-v="${i}" aria-label="Remove one ${m[0]}">−</button><b>${S.cart[i]||0}</b><button data-a="more" data-v="${i}" aria-label="Add one ${m[0]}">+</button></span></div>`).join("")
+      + (count()>=4 ? meme("🐋","إنت بتأكل الدفعة كلها؟","Feeding the whole batch, are we?") : "")
+      + next(`Continue (${food()} EGP)`, count()>0) + back;
+  }
+  if(S.step===2){
+    h = `<h1>Delivery and payment</h1>`
+      + opt("del",1,"🛵 Deliver it to me",`A fellow student brings it, +${place().where==="The Isle"?FEE.isle:FEE.campus} EGP`,S.delivery===true)
+      + opt("del",0,"🚶 I'll pick it up","Free, plus some cardio",S.delivery===false)
+      + (S.delivery?`<input id="spot" maxlength="60" placeholder="Drop-off spot, e.g. main gate" aria-label="Drop-off spot" value="">`:"")
+      + opt("pay","InstaPay","📱 InstaPay","Pay online",S.pay==="InstaPay")
+      + opt("pay","Cash","💵 Cash","Yes, we will ask about الفكة",S.pay==="Cash")
+      + (S.pay==="InstaPay"?`<p>${PAY_NOTE}</p>`:"")
+      + next("Review order", S.delivery!==null && S.pay && (!S.delivery || S.spot.trim())) + back;
+  }
+  if(S.step===3){
+    h = `<h1>Check it, then confirm</h1><p>${place().emoji} ${place().name}</p>`
+      + place().menu.map((m,i)=>S.cart[i]?`<div class="row"><span>${S.cart[i]} × ${m[0]}</span><span>${S.cart[i]*m[1]} EGP</span></div>`:"").join("")
+      + `<div class="row"><span>Delivery</span><span>${fee()} EGP</span></div><div class="row"><b>Total (${S.pay})</b><b>${food()+fee()} EGP</b></div>`
+      + next("Confirm order") + back;
+  }
+  if(S.step===4){
+    const each = place().where==="The Isle"?FEE.isle:FEE.campus;
+    h = meme("🤑","رايح كده كده؟ خد أوردر في سكتك","Going there anyway? Carry an order and get paid")
+      + `<h1>Want to earn some money?</h1><p>Deliver classmates' orders along with yours.</p>`
+      + opt("carry",1,"💪 Take 1 order",`Earn ${each} EGP and 30 bonus XP`)
+      + opt("carry",2,"🦸 Take 2 orders",`Earn ${each*2} EGP and 60 bonus XP`)
+      + opt("carry",0,"😴 Not today","Just my food, please");
+  }
+  if(S.step===5){
+    const each = place().where==="The Isle"?FEE.isle:FEE.campus;
+    const badges = [save.orders>=1&&"🥇 First bite", save.orders>=5&&"🔥 Regular", save.carried>=1&&"🛵 Campus hero", save.carried>=5&&"👑 Courier king"].filter(Boolean);
+    h = meme("😎","اتأكد يا كبير","Order confirmed. Go act busy in the lecture.")
+      + `<p style="text-align:center">${S.delivery?`Estimated delivery to ${esc(S.spot)}`:"Estimated time until ready for pickup"}</p>`
+      + `<div class="big" id="eta"></div><progress id="track" max="100" value="0" aria-label="Order progress"></progress><p id="stage" style="text-align:center"></p>`
+      + (S.carry?`<p>You're carrying ${S.carry} extra order(s) and earning <b>${S.carry*each} EGP</b>. In this demo, those orders are simulated.</p>`:"")
+      + `<p>Badges: ${badges.join(", ")}</p>` + next("Order again");
+  }
+  app.innerHTML = h;
+  const spot = document.getElementById("spot");
+  if(spot){
+    spot.value = S.spot;
+    spot.oninput = () => { S.spot = spot.value; app.querySelector('[data-a="next"]').disabled = !(S.pay && S.spot.trim()); };
+  }
+  if(S.step===5) track();
+  hud();
+}
+
+const esc = s => s.replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function track(){
+  // estimate: preparation + 1 min per 2 items + trip + 3 min per carried order
+  const mins = place().prep + Math.ceil(count()/2) + (S.delivery?(place().where==="The Isle"?12:5):0) + (S.carry||0)*3;
+  const start = Date.now();
+  const tick = () => {
+    const done = Math.min((Date.now()-start)/(mins*60000),1);
+    document.getElementById("eta").textContent = done<1 ? `${Math.ceil(mins*(1-done))} min` : "Done!";
+    document.getElementById("track").value = done*100;
+    document.getElementById("stage").textContent = done<.6 ? "👨‍🍳 The kitchen is cooking" : done<1 ? (S.delivery?"🛵 On the way":"📦 Packing it up") : "🎉 بالهنا والشفا";
+    if(done>=1) clearInterval(timer);
+  };
+  tick(); timer = setInterval(tick,1000);
+}
+
+function finish(n){
+  S.carry=n; S.step=5;
+  save.orders++; save.carried+=n; save.xp+=40+30*n;
+  try { localStorage.setItem("1menu",JSON.stringify(save)); } catch(e){}
+}
+
+app.addEventListener("click", e => {
+  const b = e.target.closest("[data-a]"); if(!b) return;
+  const a = b.dataset.a, v = b.dataset.v, step = S.step;
+  if(a==="place"){ S.place=+v; S.cart={}; S.step=1; }
+  if(a==="more") S.cart[v]=Math.min((S.cart[v]||0)+1,10);
+  if(a==="less") S.cart[v]=Math.max((S.cart[v]||0)-1,0);
+  if(a==="del") S.delivery = v==="1";
+  if(a==="pay") S.pay = v;
+  if(a==="back") S.step--;
+  if(a==="next"){ if(S.step===5){ clearInterval(timer); S=fresh(); } else if(S.step===3 && S.delivery) finish(0); else S.step++; }
+  if(a==="carry") finish(+v);
+  render();
+  if(S.step!==step) scrollTo(0,0);
+});
+
+S = fresh(); render();
+</script>
+</body>
+</html>
