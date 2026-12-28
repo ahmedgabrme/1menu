@@ -31,21 +31,32 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 input{width:100%;padding:11px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit}
 .row{display:flex;justify-content:space-between;gap:10px}
 .big{font-size:52px;font-weight:800;color:var(--go);text-align:center}
+.team{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.person{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.pic{width:110px;height:110px;margin:auto;border-radius:50%;border:3px dashed var(--or);display:grid;place-items:center;font-size:36px;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover}
+.person b{display:block;margin-top:8px}.person small{color:var(--mute)}
 footer{font-size:13px;color:var(--mute);text-align:center;padding:20px}
 </style>
 </head>
 <body>
 <header>
   <div class="logo"><b>1</b>Menu</div>
+  <a href="#about" style="color:inherit">About us</a>
   <div class="xp"><div id="lvl"></div><progress id="bar" max="100" value="0" aria-label="XP to next level"></progress></div>
 </header>
 <main id="app" aria-live="polite"></main>
+<section id="about" style="max-width:640px;margin:auto;padding:14px 16px">
+  <h2>About us</h2>
+  <p id="story"></p>
+  <div class="team" id="team"></div>
+</section>
 <footer>Student project for ENGL202, Nile University. This is a demo: no real orders or payments are made.</footer>
 
 <script>
 /* ===== EDIT ME: replace with real restaurants, menus and prices ===== */
 const PLACES = [
- {name:"My Corner", where:"On campus", emoji:"🍲", prep:5, menu:[["فول",12],["Ta3meya",14],["French Fries",23]]},
+ {name:"Campus Koshary Corner", where:"On campus", emoji:"🍲", prep:10, menu:[["Koshary medium",45],["Koshary large",65],["Rice pudding",30]]},
  {name:"Campus Sandwich Spot", where:"On campus", emoji:"🥪", prep:8, menu:[["Foul sandwich",20],["Taameya sandwich",18],["Cheese fries",55]]},
  {name:"Isle Burger House", where:"The Isle", emoji:"🍔", prep:18, menu:[["Classic burger",160],["Chicken burger",140],["Fries",50]]},
  {name:"Isle Pizza Place", where:"The Isle", emoji:"🍕", prep:22, menu:[["Margherita",150],["Chicken ranch pizza",210],["Soft drink",30]]}
@@ -53,6 +64,21 @@ const PLACES = [
 const FEE = {campus:15, isle:25};  // delivery fee in EGP
 const PAY_NOTE = "Demo only: don't send money. The real version will show the InstaPay details here.";
 /* ==================================================================== */
+
+/* ===== EDIT ME: About us =====
+   Put your pictures next to index.html, then write each file name in "photo",
+   for example photo:"ahmed.jpg". Names are case-sensitive. */
+const STORY = "We are Nile University students who got tired of choosing between lunch and attendance, so we built 1Menu.";
+const TEAM = [
+ {name:"Marwan", role:"CEO", photo:"", bio:"Chief Executive Officer."},
+ {name:"Abo-Adam", role:"CFO", photo:"", bio:"Finance Expert."},
+ {name:"Suheila", role:"CMO", photo:"", bio:"Marketing Leader."},
+ {name:"Gabr",  role:"CTO", photo:"", bio:"Built this website."}
+];
+/* ============================== */
+
+document.getElementById("story").textContent = STORY;
+document.getElementById("team").innerHTML = TEAM.map(t=>`<div class="person"><div class="pic">${t.photo?`<img src="${t.photo}" alt="${t.name}">`:"📷"}</div><b>${t.name}</b><small>${t.role}</small><p>${t.bio}</p></div>`).join("");
 
 let save = {xp:0, orders:0, carried:0};
 try { Object.assign(save, JSON.parse(localStorage.getItem("1menu"))); } catch(e){}
