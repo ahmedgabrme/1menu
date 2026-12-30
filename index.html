@@ -51,15 +51,20 @@ footer{font-size:13px;color:var(--mute);text-align:center;padding:20px}
   <p id="story"></p>
   <div class="team" id="team"></div>
 </section>
-<footer>Student project for ENGL202, Nile University. This is a demo: no real orders or payments are made.</footer>
+<footer>Student project for ENGL202, Nile University. Prices are estimates, and the listed restaurants are not necessarily partners.</footer>
 
 <script>
 /* ===== EDIT ME: replace with real restaurants, menus and prices ===== */
 const PLACES = [
- {name:"Campus Koshary Corner", where:"On campus", emoji:"🍲", prep:10, menu:[["Koshary medium",45],["Koshary large",65],["Rice pudding",30]]},
- {name:"Campus Sandwich Spot", where:"On campus", emoji:"🥪", prep:8, menu:[["Foul sandwich",20],["Taameya sandwich",18],["Cheese fries",55]]},
- {name:"Isle Burger House", where:"The Isle", emoji:"🍔", prep:18, menu:[["Classic burger",160],["Chicken burger",140],["Fries",50]]},
- {name:"Isle Pizza Place", where:"The Isle", emoji:"🍕", prep:22, menu:[["Margherita",150],["Chicken ranch pizza",210],["Soft drink",30]]}
+ {name:"My Corner", where:"On campus", emoji:"🧆", prep:8, menu:[["Foul sandwich", 20], ["Taameya sandwich", 18], ["Foul with tahina sandwich", 22]]},
+ {name:"GPA", where:"On campus", emoji:"🌯", prep:10, menu:[["Syrian fries sandwich", 45], ["Syrian zinger sandwich", 90], ["Syrian chicken shawarma sandwich", 85]]},
+ {name:"Zinger", where:"On campus", emoji:"🍗", prep:10, menu:[["Zinger sandwich", 90], ["Zinger with cheese", 105], ["Fries sandwich", 45]]},
+ {name:"Buffalo Burger", where:"The Isle", emoji:"🍔", prep:18, menu:[["Freshman Burger", 199], ["Bacon Mushroom Jack 100g", 195], ["French Fries", 60], ["Water", 15]]},
+ {name:"BAM Burger", where:"The Isle", emoji:"🍟", prep:18, menu:[["Beef burger", 170], ["Chicken burger", 150], ["Fries", 50]]},
+ {name:"Friends Restaurant", where:"The Isle", emoji:"🥪", prep:18, menu:[["Burger", 160], ["Chicken sandwich", 140], ["Pasta", 150]]},
+ {name:"Roma Pizza To Go", where:"The Isle", emoji:"🍕", prep:22, menu:[["Margherita pizza", 150], ["Chicken ranch pizza", 210], ["Soft drink", 30]]},
+ {name:"Chili's", where:"The Isle", emoji:"🌶️", prep:25, menu:[["Chicken crispers", 330], ["Classic burger", 350], ["Soft drink", 60]]},
+ {name:"Abu Auf", where:"The Isle", emoji:"☕", prep:8, menu:[["Iced latte", 95], ["Cappuccino", 80], ["Mixed nuts pack", 100]]}
 ];
 const FEE = {campus:15, isle:25};  // delivery fee in EGP
 const PAY_NOTE = "Demo only: don't send money. The real version will show the InstaPay details here.";
@@ -70,10 +75,10 @@ const PAY_NOTE = "Demo only: don't send money. The real version will show the In
    for example photo:"ahmed.jpg". Names are case-sensitive. */
 const STORY = "We are Nile University students who got tired of choosing between lunch and attendance, so we built 1Menu.";
 const TEAM = [
- {name:"Marwan", role:"CEO", photo:"", bio:"Chief Executive Officer."},
- {name:"Abo-Adam", role:"CFO", photo:"", bio:"Finance Expert."},
- {name:"Suheila", role:"CMO", photo:"", bio:"Marketing Leader."},
- {name:"Gabr",  role:"CTO", photo:"", bio:"Built this website."}
+ {name:"Marwan", role:"CEO", photo:"", bio:"Write one line here."},
+ {name:"Mohamed", role:"CFO", photo:"", bio:"Write one line here."},
+ {name:"Suheila", role:"CMO", photo:"", bio:"Write one line here."},
+ {name:"Ahmed",  role:"CTO", photo:"", bio:"Built this website."}
 ];
 /* ============================== */
 
@@ -106,7 +111,7 @@ function render(){
   let h = "";
   if(S.step===0){
     h = meme("😩","أنا جعان ومحاضرتي كمان ١٠ دقايق","When the lecture is soon and your stomach is louder than the doctor")
-      + `<h1>Where are we eating, ya basha?</h1>`
+      + `<p style="text-align:center;font-weight:800">🔥 Working with real customers for the past 3 months</p><h1>Where are we eating, ya basha?</h1>`
       + PLACES.map((p,i)=>opt("place",i,`${p.emoji} ${p.name}`,`${p.where}, ready in about ${p.prep} min`)).join("");
   }
   if(S.step===1){
